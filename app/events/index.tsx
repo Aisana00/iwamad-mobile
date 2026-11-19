@@ -3,17 +3,12 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, Vi
 import { router } from 'expo-router';
 import { useEvents } from '../../src/hooks/useEvents';
 import EventRow from '../../src/components/EventRow';
+import { useSavedIds } from '../../src/hooks/useSavedIds';
 
 export default function EventsScreen() {
   const [query, setQuery] = useState('');
-  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const { savedIds, toggleSaved } = useSavedIds();
   const { data, isPending, isError, error, refetch, isRefetching } = useEvents();
-
-  function toggleSave(id: number) {
-    setSavedIds((ids) =>
-      ids.includes(id) ? ids.filter((savedId) => savedId !== id) : [...ids, id]
-    );
-  }
 
   if (isPending) {
     return (
@@ -61,7 +56,7 @@ export default function EventsScreen() {
               placeholder="Search events"
             />
             <Text style={styles.hint}>
-              Long-press an event to save it. Saved: {savedIds.length}
+              Swipe or long-press an event to save it. Saved: {savedIds.length}
             </Text>
           </View>
         }
@@ -70,7 +65,7 @@ export default function EventsScreen() {
             event={item}
             saved={savedIds.includes(item.id)}
             onPress={() => router.push(`/events/${item.id}`)}
-            onLongPress={() => toggleSave(item.id)}
+            onToggleSaved={() => toggleSaved(item.id)}
           />
         )}
         ListEmptyComponent={<Text style={styles.empty}>No events match</Text>}
