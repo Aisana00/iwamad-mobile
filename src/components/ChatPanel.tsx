@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import { useChat } from '../hooks/useChat';
+import { useAuth } from '../context/AuthContext';
 import { sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
 
@@ -11,6 +13,7 @@ type Props = {
 
 export default function ChatPanel({ eventId, eventTitle }: Props) {
   const { messages, status } = useChat(eventId, eventTitle);
+  const { user } = useAuth();
   const [text, setText] = useState('');
   const trimmed = text.trim();
 
@@ -32,25 +35,36 @@ export default function ChatPanel({ eventId, eventTitle }: Props) {
     <View style={styles.panel}>
       <Text style={styles.heading}>Live chat</Text>
 
-      <TextInput
-        style={styles.input}
-        value={text}
-        onChangeText={setText}
-        placeholder="Write a message"
-        maxLength={200}
-      />
+      {user ? (
+        <>
+          <TextInput
+            style={styles.input}
+            value={text}
+            onChangeText={setText}
+            placeholder="Write a message"
+            maxLength={200}
+          />
 
-      <Pressable
-        onPress={handleSend}
-        disabled={trimmed.length === 0}
-        style={({ pressed }) => [
-          styles.button,
-          trimmed.length === 0 && styles.buttonDisabled,
-          pressed && styles.buttonPressed,
-        ]}
-      >
-        <Text style={styles.buttonText}>Send</Text>
-      </Pressable>
+          <Pressable
+            onPress={handleSend}
+            disabled={trimmed.length === 0}
+            style={({ pressed }) => [
+              styles.button,
+              trimmed.length === 0 && styles.buttonDisabled,
+              pressed && styles.buttonPressed,
+            ]}
+          >
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </>
+      ) : (
+        <Pressable
+          onPress={() => router.push('/login')}
+          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        >
+          <Text style={styles.buttonText}>Sign in to chat</Text>
+        </Pressable>
+      )}
 
       {status === 'connecting' && <Text style={styles.status}>Connecting</Text>}
       {status === 'error' && <Text style={styles.error}>Chat unavailable</Text>}
