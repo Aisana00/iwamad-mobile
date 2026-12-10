@@ -2,8 +2,12 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useEvents } from '../../src/hooks/useEvents';
-import EventRow from '../../src/components/EventRow';
+import { EventRow } from '../../src/components/EventRow';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
+
+function openEvent(id: number) {
+  router.push(`/events/${id}`);
+}
 
 export default function EventsScreen() {
   const [query, setQuery] = useState('');
@@ -64,8 +68,8 @@ export default function EventsScreen() {
           <EventRow
             event={item}
             saved={savedIds.includes(item.id)}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
           />
         )}
         ListEmptyComponent={<Text style={styles.empty}>No events match</Text>}
